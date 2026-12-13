@@ -1,0 +1,20 @@
+{
+  "photos": [
+    { "number": "01", "file": "images/photos/1-1.webp" },
+    { "number": "02", "file": "images/photos/1-2.webp" },
+    { "number": "03", "file": "images/photos/1-3.webp" },
+    { "number": "04", "file": "images/photos/1-4.webp" },
+    { "number": "05", "file": "images/photos/2-1.webp" },
+    { "number": "06", "file": "images/photos/2-2.webp" },
+    { "number": "07", "file": "images/photos/2-3.webp" },
+    { "number": "08", "file": "images/photos/2-4.webp" },
+    { "number": "09", "file": "images/photos/3-1.webp" },
+    { "number": "10", "file": "images/photos/3-2.webp" },
+    { "number": "11", "file": "images/photos/3-3.webp" },
+    { "number": "12", "file": "images/photos/3-4.webp" },
+    { "number": "13", "file": "images/photos/4-1.webp" },
+    { "number": "14", "file": "images/photos/4-2.webp" },
+    { "number": "15", "file": "images/photos/4-3.webp" },
+    { "number": "16", "file": "images/photos/4-4.webp" }
+  ]
+}

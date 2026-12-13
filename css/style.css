@@ -1,0 +1,2143 @@
+/* =========================================================
+   대신하는 사물 — 공통 스타일시트
+   구역: 변수 · 리셋/글꼴 · 공통 틀 · 첫 화면(3D 책·책등) ·
+         읽기 화면 · 사물 화면 · 정보 화면 · 반응형
+   ========================================================= */
+
+/* ---------- 변수 (색, 여백, 폭 등 — 여기서 조정) ---------- */
+/* GabiaSai·JJGothic은 아직 라이선스를 확인 중이라 1차 공개에는 파일을
+   안 넣는다(fonts/ 에도 없음) -- @font-face가 남아 있으면 브라우저가
+   존재하지 않는 파일을 계속 요청해 콘솔에 404가 남으므로, 라이선스가
+   확인될 때까지 통째로 주석 처리해 둔다. font-family 목록(--font-body,
+   --font-ui)의 "GabiaSai"/"JJGothic" 이름 자체는 그대로 둬도 된다 --
+   @font-face가 없으면 그 이름을 아무도 선언하지 않은 것과 같아, 요청
+   없이 바로 다음 글꼴(Pretendard)로 자연히 넘어간다. 라이선스가
+   확인되면 이 블록의 주석만 풀고 fonts/ 에 파일만 넣으면 됨 */
+/*
+@font-face {
+  font-family: "GabiaSai";
+  src: url("../fonts/GabiaSai-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JJGothic";
+  src: url("../fonts/JJGothic-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JJGothic";
+  src: url("../fonts/JJGothic-Thin.woff2") format("woff2");
+  font-weight: 200;
+  font-display: swap;
+}
+*/
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --color-bg: #ffffff;
+  --color-page-bg: #f6f6f4; /* 틀 바깥 여백 색 */
+  --color-bg-cream: #faf7f0;
+  --color-text: #111111;
+  --color-gray: #888888;
+  --color-gray-light: #aaaaaa;
+  --color-rule: #e3e3e3;
+  --color-figure-frame: #f5f5f5;
+  --color-frame-border: #d8d8d8;
+  --color-paper-edge: #f2efe6; /* 책배·위아래 단면, 책등 종이색 */
+  --color-stitch: #ffffff;
+
+  /* 읽기 화면 낱쪽 테두리. 밝은 쪽(기본)은 옅은 회색 1px 선(섞기 없음).
+     나무 배경처럼 어두운 쪽(data/book.json 의 meta.darkPages 목록)은
+     mix-blend-mode를 안 쓰고 — 아주 어두운 바탕에서는 섞은 색이 바탕과
+     구분이 안 될 수 있어서 — 고정된 짙은 색으로 직접 그린다: 실제 책의
+     접힌 자국처럼 1px 짙은 선 + 그 옆으로 옅게 퍼지는 그림자(box-shadow의
+     흐림 반경 자체가 그 색에서 투명(0)으로 자연히 퍼지게 함 — 그라데이션을
+     따로 못 쓰는 box-shadow라 색 하나 + 흐림 반경으로 표현).
+     밝은/어두운 쪽은 js가 쪽마다(펼침면의 왼쪽·오른쪽 각각) 고정 분류하므로
+     한쪽만 어두운 펼침면도 자연히 올바르게 그려짐 */
+  --gutter-color: #e2e2e2;
+  --page-border-width: 1px;
+  --gutter-dark-line-color: rgba(0, 0, 0, 0.5);
+  --gutter-dark-shadow-color: rgba(0, 0, 0, 0.22);
+  --gutter-dark-shadow-width: 9px;
+  --gutter-transition: 220ms ease;
+
+  --font-body: "GabiaSai", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-ui: "JJGothic", "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+
+  --ui-size: 13px;
+  --rule-width: 1px;
+
+  --frame-margin: 16px;
+  --frame-radius: 14px;
+
+  /* 책 실측 비율(mm) — js/script.js 가 시작할 때 data/book.json 의 meta 로
+     덮어쓴다(판형은 PDF에서 자동 감지, 책등 두께는 손으로 적은 값). 여기
+     적힌 값은 book.json 을 못 불러왔을 때만 쓰는 비상용 기본값 */
+  --book-width-mm: 100;
+  --book-height-mm: 210;
+  --book-thickness-mm: 12;
+  --book-cover-mm: 1.5; /* 표지 한 장 두께 — 책배 이미지가 들어갈 가운데(종이 묶음) 영역 폭 계산에 씀 */
+
+  /* 책배(앞/뒤 표지 사이 종이 단면) 이미지 보정 — 0이면 원본 회색 그대로,
+     올릴수록 책등 종이 색(미색)에 맞춰 따뜻하게(세피아) 보정됨 */
+  --foreedge-warmth: 0.3;
+
+  /* 책 회전 속도 — js 의 initHomeBook() 이 시작할 때 CONFIG.rotation 값을
+     그대로 여기 옮겨 적으므로, 실제로 쓰이는 값은 js CONFIG 숫자다. 여기
+     적힌 값은 js 가 아직 못 돌았을 때만 쓰는 비상용 기본값 */
+  --book-rotate-duration: 4.8s;
+  --book-snap-duration: 0.9s;
+  --book-open-snap-duration: 0.45s;
+  --book-open-duration: 0.5s;
+}
+
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  :root {
+    --page-border-width: 0.5px; /* 1 CSS px 그대로 두면 레티나에서 실제보다 두꺼워 보임 */
+  }
+}
+
+/* ---------- 리셋 ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-page-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* 기울임체는 어디서도 안 씀(이탤릭체 폰트가 없어서 브라우저가 흉내내 찌그러짐) —
+   em/i/cite 의 기본 이탤릭까지 바로 세운다 */
+em,
+i,
+cite {
+  font-style: normal;
+}
+
+html {
+  font-synthesis: none;
+}
+
+/* 영문 단어 조각(<span lang="en">) — Util.formatTextBlock()/autoWrapEnglish()가
+   영문·숫자 덩어리를 감쌀 때 항상 씀. .text-block 글 안이든 밖(정보 표,
+   사물 캡션 등 한 줄짜리 라벨)이든 어디서나 "글자 사이가 벌어지지 않게"는
+   공통으로 적용 — 양끝 정렬의 글자 단위 간격 늘리기가 영문에는 절대 먹지
+   않게 하는 게 핵심이라 .text-block 범위로 한정하지 않는다 */
+[lang="en"] {
+  letter-spacing: 0;
+  word-spacing: normal;
+}
+
+/* URL·숫자+단위(예: 318×455×418mm)·한자 괄호 묶음(예: 대신(代身))처럼
+   중간에서 끊기면 안 되는 덩어리 — 역시 어디서나 적용 */
+.text-block__nowrap {
+  white-space: nowrap;
+  word-break: keep-all;
+  hyphens: none;
+  -webkit-hyphens: none;
+  letter-spacing: 0;
+  text-justify: auto;
+}
+
+/* =========================================================
+   .text-block — 여러 줄 본문 글 전용 공통 조판.
+   책 쪽(pdf.js 캔버스)은 이 클래스를 쓰지 않음 — 원본 그대로 둠.
+   적용: 정보 칸 장 첫 문단(.read-info__chapter-lead), 정보 화면 글,
+   사물 화면 [더 보기] 설명/사양(.objects-caption__detail 안쪽 글)
+
+   예전에는 양끝 정렬(text-justify: inter-character)을 썼으나, 공백이
+   몇 안 되는 줄(예: 소개 글 첫 줄, 공백 4곳)에서 남는 공간이 그 적은
+   공백에 몰려 글자 사이가 눈에 띄게 벌어지는 문제가 있어 왼쪽 정렬로
+   바꿈 — 오른쪽 끝은 들쭉날쭉해지지만 글자·낱말 사이 간격은 항상
+   기본값 그대로 유지됨 */
+.text-block {
+  text-align: left;
+  word-break: normal; /* keep-all 금지 — 한글은 기본값(글자 단위 줄바꿈)을 그대로 씀 */
+  line-break: strict; /* 문장부호가 줄 맨 앞/뒤에 혼자 남지 않게(여는/닫는 괄호·따옴표 등) */
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  white-space: pre-line; /* 원본에 있는 수동 줄바꿈(사전식 항목 등)은 그대로 보여줌 */
+}
+
+/* 영문 단어는 하이픈 분할 대상으로 삼는다(lang 을 영어로 명시해야
+   브라우저가 영어 하이픈 규칙을 적용한다 — 문서 전체는 lang="ko") —
+   짧은 한 줄 라벨에서는 하이픈이 끼어들면 안 보기 좋으니 .text-block
+   글 문단 안에서만 켠다 */
+.text-block [lang="en"] {
+  word-break: normal;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+/* 정보 화면 판권면 첫 두 문단처럼 특정 자리에서 디자인된 줄바꿈이 필요한
+   곳에 씀(initInfoPage() 참고) — 지금 글 폭에서는 보통 <br>처럼 줄을
+   바꾸고, 화면이 좁아지면(모바일, 480px 이하) 아래 미디어 쿼리에서
+   display: none 처리돼 사라져서 그 자리에 남은 공백 한 칸으로 자연스럽게
+   다시 줄바꿈된다(규칙은 그 미디어 쿼리 쪽에만 있음) */
+
+/* =========================================================
+   공통 틀: 모든 화면이 공유하는 테두리 패널 + 상단 정보 표
+   ========================================================= */
+.site-frame {
+  position: fixed;
+  inset: var(--frame-margin);
+  border: 1px solid var(--color-frame-border);
+  border-radius: var(--frame-radius);
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.site-info {
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  border-bottom: var(--rule-width) solid var(--color-rule);
+}
+
+.site-info__row {
+  display: flex;
+  border-top: var(--rule-width) solid var(--color-rule);
+  padding: 8px 20px;
+}
+
+.site-info__row:first-child {
+  border-top: none;
+}
+
+.site-info__cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.site-info__cell--menu {
+  justify-content: flex-end;
+}
+
+.site-info__title {
+  color: var(--color-text);
+}
+
+.site-info__menu {
+  display: flex;
+  gap: 18px;
+}
+
+.site-info__menu a {
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.site-info__menu a[aria-current="page"] {
+  color: var(--color-gray);
+}
+
+.site-info__icons {
+  display: flex;
+  gap: 14px;
+  margin-left: 18px;
+}
+
+.site-info__icons svg {
+  width: 16px;
+  height: 16px;
+  stroke: var(--color-text);
+  stroke-width: 1.2;
+  fill: none;
+}
+
+.site-info__icons[hidden] {
+  display: none;
+}
+
+.site-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* =========================================================
+   첫 화면: 3D 책 + 노출 사철 책등
+   ========================================================= */
+.home {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  position: relative;
+}
+
+/* flex:1 을 안 줘서(남는 공간을 전부 차지하지 않고 책 크기만큼만 차지해서)
+   .home 의 justify-content: center 가 "책 + 펼쳐 읽기" 를 한 덩어리로
+   위아래 가운데 둘 수 있게 한다 */
+.book3d-stage {
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2200px;
+}
+
+.book3d {
+  position: relative;
+  --book-h-px: min(76vh, 680px);
+  height: var(--book-h-px);
+  width: calc(var(--book-h-px) * var(--book-width-mm) / var(--book-height-mm));
+  --book-t: calc(var(--book-h-px) * var(--book-thickness-mm) / var(--book-height-mm));
+  transform-style: preserve-3d;
+  transform: rotateY(var(--book-angle, 25deg));
+  cursor: grab;
+  touch-action: none;
+}
+
+.book3d.is-animating {
+  transition: transform var(--book-rotate-duration) cubic-bezier(0.45, 0, 0.4, 1);
+}
+
+.book3d.is-snapping {
+  transition: transform var(--book-snap-duration) ease-out;
+}
+
+/* 두 번 클릭으로 펼칠 때 정면으로 스냅하는 전용 전환 — 끌어서 돌리다
+   놓았을 때의 is-snapping(--book-snap-duration)과 시간을 따로 둬서,
+   회전 속도를 느리게 바꿔도 펼치기 동작은 그대로 빠르게 유지된다 */
+.book3d.is-open-snapping {
+  transition: transform var(--book-open-snap-duration) ease-out;
+}
+
+.book3d.is-dragging {
+  cursor: grabbing;
+}
+
+.book3d.is-opening {
+  transition: transform var(--book-open-duration) ease-in, opacity var(--book-open-duration) ease-in;
+  opacity: 0;
+}
+
+.book3d__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  overflow: hidden;
+  background: var(--color-paper-edge);
+}
+
+.book3d__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.book3d__face--front {
+  transform: translateZ(calc(var(--book-t) / 2));
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05) inset;
+}
+
+.book3d__face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--book-t) / 2));
+}
+
+.book3d__face--spine,
+.book3d__face--foredge {
+  width: var(--book-t);
+  left: calc((100% - var(--book-t)) / 2);
+}
+
+.book3d__face--spine {
+  transform: rotateY(-90deg) translateZ(calc(var(--book-h-px) * var(--book-width-mm) / var(--book-height-mm) / 2));
+}
+
+.book3d__face--foredge {
+  transform: rotateY(90deg) translateZ(calc(var(--book-h-px) * var(--book-width-mm) / var(--book-height-mm) / 2));
+  /* 사진(이미 자체 명암이 있음)과 겹쳐 두 번 어두워지지 않도록, 위·아래
+     면(.book3d__face--top/--bottom)의 같은 그라데이션보다 끝쪽 어두운
+     색을 종이색에 더 가깝게 약화함 */
+  background: linear-gradient(90deg, #edeadf, var(--color-paper-edge) 40%, var(--color-paper-edge) 60%, #edeadf);
+}
+
+/* 책배 사진 — 책배 전체 폭(--book-t, 책등 두께 12mm) 중 가운데 "종이 묶음"
+   영역(두께 - 표지 두께*2)에만 넣고, 양 끝 1.5mm씩은 위 그라데이션이
+   그대로 비쳐 보이게 비워 둔다(표지 단면은 코드로 그린 것을 그대로 씀).
+   이미지 비율이 이 영역보다 가로로 넓어서(약 1:4.75 vs 약 1:24), 세로는
+   손 안 대고 가로만 눌러 맞춘다(object-fit: fill — 세로 높이는 면 전체
+   높이에 그대로 1:1 대응, 다만 width 가 면 폭이 아니라 이 가운데 영역
+   폭이라 가로 비율만 달라짐) */
+.book3d__face--foredge img {
+  position: absolute;
+  top: 0;
+  left: calc(100% * var(--book-cover-mm) / var(--book-thickness-mm));
+  width: calc(100% * (var(--book-thickness-mm) - 2 * var(--book-cover-mm)) / var(--book-thickness-mm));
+  height: 100%;
+  object-fit: fill;
+  filter: sepia(var(--foreedge-warmth));
+}
+
+.book3d__face--top,
+.book3d__face--bottom {
+  height: var(--book-t);
+  top: calc((100% - var(--book-t)) / 2);
+  background: linear-gradient(180deg, #e9e5d8, var(--color-paper-edge) 40%, var(--color-paper-edge) 60%, #e9e5d8);
+}
+
+.book3d__face--top {
+  transform: rotateX(90deg) translateZ(calc(var(--book-h-px) / 2));
+}
+
+.book3d__face--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--book-h-px) / 2));
+}
+
+/* 책등: 접장(시그니처) + 실(스티치) — 구조는 js 가 svg 로 그려서 채움 */
+.book3d__face--spine svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.book3d-shadow {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  width: 46%;
+  height: 5%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+  filter: blur(2px);
+}
+
+.home-caption {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-top: 20px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+}
+
+.home-caption__cta {
+  font-size: 15px;
+  color: var(--color-text);
+  /* 책 그림자(.book3d-shadow)가 흐려지며 사라지는 끝자락과 겹치지 않게
+     살짝 내림 — margin이면 .home-caption 박스가 커져서 .home의
+     justify-content: center가 책까지 같이 밀어 올리므로(실측으로 확인),
+     레이아웃에 안 잡히는 position:relative로 글자만 시각적으로 내림 */
+  position: relative;
+  top: 18px;
+}
+
+.home-hint {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.home-hint.is-visible {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book3d.is-animating,
+  .book3d.is-opening {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   읽기 화면
+   ========================================================= */
+:root {
+  --read-info-min: 260px;
+  --read-info-max: 420px;
+  --read-gap: 40px;
+  --read-page-font: 15px;
+}
+
+.read {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--read-gap);
+  padding: 28px 32px 16px;
+  position: relative;
+}
+
+.read-spread-col {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.read-spread {
+  position: relative;
+  background: var(--color-bg);
+  perspective: 1600px;
+  overflow: hidden;
+}
+
+.read-spread__pan {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* StPageFlip 책 루트 — 실제 크기는 .read-spread__pan 이 정하고(확대 시 이걸
+   키움), 이 안에서 라이브러리가 자기 쪽 레이아웃을 계산한다 */
+.read-spread__book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 낱쪽 하나: StPageFlip 이 위치·회전·접힘 모양(clip-path)을 직접 제어하는
+   엘리먼트. 안쪽에 pdf.js 캔버스 + 투명 텍스트 레이어 + 테두리 오버레이를
+   꽉 채워 넣는다. */
+.pf-page {
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* 테두리는 캔버스 위에 덮이는 별도 오버레이로 그린다 — 캔버스가 쪽 전체를
+   불투명하게 채우기 때문에, .pf-page 자체에 inset box-shadow를 주면 캔버스에
+   완전히 가려져 안 보인다. 이 오버레이는 box-shadow(inset)만 써서 레이아웃에
+   전혀 관여하지 않고(쪽 크기·캔버스 크기 그대로) TrimBox 경계에 정확히
+   겹쳐 그리며, 책장이 넘어갈 때 부모에 걸리는 clip-path 를 따라 함께 잘린다.
+   표지/뒤표지처럼 혼자 보이는 쪽과, 펼침면의 오른쪽 쪽(--right-of-spread)은
+   네 면 모두 그린다. 펼침면의 왼쪽 쪽(--left-of-spread)만 제본선 쪽(오른쪽)
+   면을 생략해서, 그 자리의 선은 오른쪽 쪽의 왼쪽 면 하나로만 그려지고
+   2px로 두꺼워지지 않는다(js가 쪽 번호로 --left/--right-of-spread를 고정
+   분류한다).
+
+   --dark(js가 data/book.json 의 meta.darkPages 목록으로 고정 분류)인
+   쪽은 mix-blend-mode 대신 처음부터 짙은 고정색으로 그린다 — 아주
+   어두운 바탕(나무 사진 등)에서는 밝은 색을 아무리 곱해 섞어도 바탕과
+   구분이 안 되는 경우가 있어서, 바탕 밝기와 무관하게 항상 보이는 고정
+   색을 쓰는 쪽이 안전하다. 제본선(왼쪽 면)·바깥 끝(오른쪽 면)에는
+   실제 접힌 자국처럼 1px 짙은 선 + 옆으로 퍼지는 옅은 그림자를 같이
+   그려서 도면의 흰 선과 헷갈리지 않게 한다. 펼침면 왼쪽 쪽은 제본선
+   쪽에 선은 안 그리되(오른쪽 쪽이 이미 그 선을 그림) 그림자는 자기
+   오른쪽 가장자리 안쪽으로 그려서, 그림자 자체는 제본선 양옆으로 고르게
+   퍼진 것처럼 보이게 한다 */
+.pf-page__border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--page-border-width) var(--gutter-color);
+  /* 넘기는 도중(예: 밝은 46쪽과 이웃한 어두운 48쪽이 같은 순간 보일 때)에도
+     선이 튀지 않고, 넘김이 끝난 뒤 자리를 잡으면 그 때 색이 바뀌어 보이도록 */
+  transition: box-shadow var(--gutter-transition);
+}
+
+.pf-page__border.--left-of-spread {
+  box-shadow:
+    inset var(--page-border-width) 0 0 0 var(--gutter-color),
+    inset 0 var(--page-border-width) 0 0 var(--gutter-color),
+    inset 0 calc(-1 * var(--page-border-width)) 0 0 var(--gutter-color);
+}
+
+.pf-page__border.--dark {
+  box-shadow:
+    inset 0 0 0 var(--page-border-width) var(--gutter-dark-line-color),
+    inset var(--gutter-dark-shadow-width) 0 var(--gutter-dark-shadow-width) calc(-1 * var(--gutter-dark-shadow-width))
+      var(--gutter-dark-shadow-color),
+    inset calc(-1 * var(--gutter-dark-shadow-width)) 0 var(--gutter-dark-shadow-width)
+      calc(-1 * var(--gutter-dark-shadow-width)) var(--gutter-dark-shadow-color);
+}
+
+.pf-page__border.--left-of-spread.--dark {
+  box-shadow:
+    inset var(--page-border-width) 0 0 0 var(--gutter-dark-line-color),
+    inset 0 var(--page-border-width) 0 0 var(--gutter-dark-line-color),
+    inset 0 calc(-1 * var(--page-border-width)) 0 0 var(--gutter-dark-line-color),
+    inset calc(-1 * var(--gutter-dark-shadow-width)) 0 var(--gutter-dark-shadow-width)
+      calc(-1 * var(--gutter-dark-shadow-width)) var(--gutter-dark-shadow-color);
+}
+
+.pf-page__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 텍스트 레이어는 가로/세로가 펼침면 전체 기준이라(쪽 하나만큼만 보여줘야
+   해서), 바깥 래퍼로 한 쪽 크기만큼 자르고 안쪽을 가로로 밀어 넣는다 */
+.pf-page__text-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.read-spread__error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+  background: var(--color-figure-frame);
+  text-align: center;
+  padding: 24px;
+}
+
+.read-spread__error[hidden] {
+  display: none;
+}
+
+/* 오른쪽 정보 칸 */
+.read-info {
+  flex: 0 0 auto;
+  min-width: var(--read-info-min);
+  max-width: var(--read-info-max);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.read-info__toc-toggle {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+  text-align: left;
+  padding: 4px 0 12px;
+}
+
+.read-info__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.read-info__pagenum {
+  font-size: clamp(36px, 6vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.read-info__rule {
+  border: none;
+  border-top: var(--rule-width) solid var(--color-rule);
+  margin: 16px 0;
+}
+
+.read-info__chapter-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0 0 10px;
+}
+
+.read-info__chapter-lead {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--color-text);
+  margin: 0 0 24px;
+}
+
+.read-info__toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: toc;
+}
+
+.read-info__toc li {
+  counter-increment: toc;
+  font-size: 14px;
+  color: var(--color-gray);
+  padding: 7px 0;
+  cursor: pointer;
+}
+
+.read-info__toc li::before {
+  content: counter(toc) ".  ";
+}
+
+.read-info__toc li.is-current {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* 크게 보기 */
+.read.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--color-bg);
+  padding: 24px;
+}
+
+.read.is-fullscreen .read-info {
+  display: none;
+}
+
+.read-fullscreen-exit {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  color: var(--color-gray);
+  z-index: 10;
+}
+
+.read.is-fullscreen .read-fullscreen-exit {
+  display: block;
+}
+
+/* 확대 상태 — 캔버스를 그 배율로 다시 그리므로(js) 늘어나도 선명함.
+   확대된 상태에서 끌어서 이동하는 건 .read-spread__pan 의 transform 로 처리 */
+.read-spread.is-zoomed .read-spread__pan {
+  cursor: grab;
+}
+
+.read-spread.is-zoomed.is-panning .read-spread__pan {
+  cursor: grabbing;
+}
+
+/* 하단 진행 막대 */
+.read-progress {
+  flex-shrink: 0;
+  padding: 8px 32px 18px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+}
+
+.read-progress__track {
+  position: relative;
+  height: 2px;
+  background: var(--color-rule);
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+/* role="slider" + tabindex="0"라 포커스를 받을 수 있는데, 사이트 전체에
+   쓰는 :focus-visible(2px 검정 테두리, 129번째 줄)을 이 트랙처럼 아주
+   넓고 얇은 요소에 그대로 적용하면 가느다란 선이 굵은 검정 테두리
+   상자로 보인다. 트랙 자체 테두리는 끄고, 작은 점(.read-progress__dot)
+   에만 표시해서 키보드로 포커스했을 때의 표시는 남기되 상자로는 안
+   보이게 한다 */
+.read-progress__track:focus-visible {
+  outline: none;
+}
+
+.read-progress__track:focus-visible .read-progress__dot {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.read-progress__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--color-gray-light);
+}
+
+.read-progress__dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+}
+
+/* 가운데 묶음(확대·축소·크게 보기)을 테두리 틀 안쪽 폭의 정가운데에
+   고정 — 양옆 칸(minmax(0,1fr))을 항상 같은 폭으로 둬서, 왼쪽 "쪽/전체
+   쪽수" 글자 길이나 오른쪽 "이 장에서 n쪽 남음"의 있고 없음과 상관없이
+   가운데 auto 칸이 항상 같은 자리에 오게 한다(양옆 칸 폭이 같으면 그
+   사이 가운데 칸도 전체 폭의 정가운데가 됨) */
+.read-progress__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  color: var(--color-gray);
+  gap: 16px;
+}
+
+.read-progress__left {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-self: start;
+}
+
+.read-progress__back-link {
+  color: var(--color-text);
+}
+
+.read-progress__zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: center;
+}
+
+/* 확대 숫자(100%/150%/200%) 폭을 고정해서, 자릿수가 바뀌어도(100 ->
+   150 처럼 세 자리로 같거나, 90%처럼 두 자리가 될 때도) −/+/크게 보기
+   버튼이 옆으로 밀리지 않게 한다. 세 자리 숫자+%가 기준 */
+#zoomLabel {
+  display: inline-block;
+  width: 3.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#chapterRemaining {
+  justify-self: end;
+}
+
+.read-progress__zoom button {
+  width: 22px;
+  height: 22px;
+  border: var(--rule-width) solid var(--color-rule);
+  border-radius: 50%;
+}
+
+.read-progress__fullscreen-btn {
+  border: var(--rule-width) solid var(--color-text) !important;
+  border-radius: 999px !important;
+  width: auto !important;
+  padding: 4px 14px !important;
+  margin-left: 6px;
+  color: var(--color-text);
+}
+
+/* =========================================================
+   사물 화면 — 그림 한 장을 가운데 크게, 작은 캡션
+   ========================================================= */
+.objects {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.objects-stage {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 24px;
+}
+
+.objects-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+
+.objects-edge--prev {
+  left: 0;
+  cursor: w-resize;
+}
+
+.objects-edge--next {
+  right: 0;
+  cursor: e-resize;
+}
+
+/* 틀 크기는 js의 ObjectsScreen.fitFrame()이 사진이 로드될 때마다 사진의
+   실제 비율대로 가로/세로를 직접 계산해 넣는다(세로 사진은 세로로 긴 틀,
+   가로 사진은 가로로 긴 틀, 사진은 화면 높이의 75% 안·최대 640px 폭 안).
+   max-width/max-height는 js가 아직 못 돌았을 때(최초 한 프레임)를 위한
+   비상용 캡일 뿐 */
+.objects-figure {
+  max-height: 75%;
+  min-width: 0;
+  max-width: min(calc(100% - 48px), 640px);
+  padding: 16px;
+  background: var(--color-figure-frame);
+  border: var(--rule-width) solid var(--color-figure-frame);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.objects-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.objects-caption {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 10px 24px 24px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+}
+
+.objects-caption__link {
+  color: var(--color-text);
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.objects-caption__detail {
+  max-width: 480px;
+  margin: 14px auto 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--color-text);
+  display: none;
+}
+
+.objects-caption__detail.is-open {
+  display: block;
+}
+
+.objects-caption__spec {
+  margin-top: 10px;
+  color: var(--color-gray);
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+}
+
+/* =========================================================
+   사진 화면 — 한 줄에 놓을 사진 수(--photos-per-row)는 js의
+   CONFIG.photos.perRow 값을 PhotosScreen이 그대로 옮겨 적는다. 사진이
+   전부 정사각형이라 칸도 정사각형(aspect-ratio:1/1)으로 두면 자르거나
+   늘리지 않고 꽉 채워진다. 격자 좌우 padding(20px)은 .site-info__row의
+   좌우 padding과 같아 격자 양 끝이 정보 표 칸과 같은 선에 맞음
+   ========================================================= */
+.photos {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--photos-per-row, 4), 1fr);
+  column-gap: 20px;
+  /* 사진 밑~번호 간격(margin-top: 5px)보다 번호 밑~다음 줄 사진 간격을
+     뚜렷이 넓게 둬서, 번호가 그 위 사진의 제목으로 보이게 함 */
+  row-gap: 28px;
+  padding: 24px 20px 40px;
+}
+
+.photos-grid__item {
+  display: block;
+  cursor: pointer;
+}
+
+.photos-grid__frame {
+  display: block; /* span 기본값(inline)이면 아래 img의 height:100%가
+    그리드 행 자동 높이 계산과 서로 맞물려(순환 계산) 번호 칸 높이만큼
+    사진이 더 늘어나 버림 — block으로 바꿔 aspect-ratio가 직접, 안정적
+    으로 정사각형을 만들게 함 */
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: var(--color-figure-frame);
+}
+
+.photos-grid__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.photos-grid__caption {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--color-text);
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .photos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .photos-grid {
+    grid-template-columns: repeat(1, 1fr);
+    padding: 16px 14px 30px;
+  }
+}
+
+/* 확대 보기 — 격자 위(정보 표 아래)를 덮는 오버레이. .objects-stage/
+   .objects-edge/.objects-figure를 그대로 재사용해 사물 화면과 같은
+   방식(←/→, 사진 좌우 클릭)으로 넘기고, 사진은 모두 정사각형이라
+   사물 화면의 fitFrame() 같은 비율 계산 없이 고정 정사각형 틀로 충분함.
+   틀 바깥(배경) 클릭으로 닫힘 */
+.photos-lightbox {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 5;
+}
+
+.photos-lightbox[hidden] {
+  display: none;
+}
+
+.photos-lightbox__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photos-lightbox__frame {
+  position: relative;
+  width: min(70vh, 70vw, 640px);
+  aspect-ratio: 1 / 1;
+  max-width: none;
+  max-height: none;
+}
+
+.photos-lightbox__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photos-lightbox__caption {
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--color-text);
+}
+
+/* =========================================================
+   정보 화면
+   ========================================================= */
+.info-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 40px 24px 60px;
+}
+
+/* 소개 글 두 문단 — .text-block 과 같은 크기(정보 칸 본문과 같음) */
+.colophon__para {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--color-text);
+  margin: 0 0 1.8em;
+}
+
+.colophon__para:last-child {
+  margin-bottom: 0;
+}
+
+/* 크레딧 2열 — grid-template-columns: max-content auto 로 왼쪽 열 폭은
+   가장 긴 역할명에 자동으로 맞춰지고(역할이 늘어나도 그대로 따라감),
+   오른쪽 열(이름)은 항상 그 폭 + column-gap(1em) 에서 시작한다.
+   띄어쓰기·&nbsp; 로 맞추지 않음 */
+.colophon__credits {
+  display: grid;
+  grid-template-columns: max-content auto;
+  column-gap: 1em;
+  row-gap: 8px;
+  /* 문단 마지막 줄과의 간격에 본문 한 줄 높이(1.8em, .colophon__para 와 동일
+     line-height)만큼을 더 보탬 — 다른 간격(문단 사이, 크레딧-저작권, 구분선)
+     은 그대로 둠 */
+  margin: calc(40px + 1.8em) 0 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.colophon__role,
+.colophon__name {
+  white-space: nowrap;
+  text-align: left;
+}
+
+.colophon__copyright {
+  margin: 24px 0 0;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.colophon__copyright-line {
+  margin: 0 0 8px;
+  text-align: left;
+}
+
+.colophon__copyright-line:last-child {
+  margin-bottom: 0;
+}
+
+/* 서지 정보(판형·쪽수·수업명)·기획 배경 링크 — 판권면과 겹치지 않는 것만,
+   작은 회색 글자로 그 아래에 */
+.info-page__meta {
+  /* 저작권 글과 가로선 사이 간격만 본문 한 줄 높이(14px × 1.8 = 25.2px,
+     .colophon__para 와 동일)만큼 줄임 — 가로선 아래쪽 간격(padding-top)
+     은 그대로 둠 */
+  margin-top: calc(56px - 25.2px);
+  padding-top: 20px;
+  border-top: var(--rule-width) solid var(--color-rule);
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+}
+
+.info-page__meta-link {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: var(--color-gray);
+}
+
+.info-page__meta-text {
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ---------- 반응형: 모바일 ---------- */
+@media (max-width: 480px) {
+  :root {
+    --frame-margin: 8px;
+  }
+  .text-block__hardbreak {
+    display: none;
+  }
+  .site-info__row {
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  /* 플렉스 자식 하나가 길어서 칸을 넘칠 때, flex-wrap으로는 그 자식 하나만
+     다음 줄로 보내기 까다로워서(텍스트 노드+span 혼합) 아예 block 흐름으로
+     바꿔 평범한 줄바꿈 규칙을 따르게 한다 — "스튜디오 2-책"은 .nowrap 덕에
+     통째로만 다음 줄로 넘어감. 아이콘이 있는 메뉴 칸은 그대로 flex 유지*/
+  .site-info__cell:not(.site-info__cell--menu) {
+    display: block;
+  }
+  .site-info__menu {
+    gap: 12px;
+  }
+  .home-caption {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+}
+
+/* 읽기 화면: 화면이 좁아 정보 칸 최소폭을 못 맞추면 JS 가 이 클래스를 붙여
+   펼침면 아래로 정보 칸을 내린다 (고정 폭 breakpoint 대신 계산값 기준) */
+.read.is-stacked {
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow-y: auto;
+  padding: 16px;
+  gap: 16px;
+}
+
+.read.is-stacked .read-spread-col {
+  justify-content: flex-start;
+}
+
+.read.is-stacked .read-spread-col {
+  flex: 0 0 auto;
+}
+
+.read.is-stacked .read-info {
+  max-width: none;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.read.is-stacked .read-info__toc-toggle {
+  display: block;
+}
+
+.read.is-stacked .read-info__body {
+  display: none;
+  overflow-y: visible;
+}
+
+.read.is-stacked .read-info__body.is-open {
+  display: flex;
+}
+
+/* 좁은 화면에서는 세 칸이 겹치므로 그리드 가운데 정렬을 끄고 기존
+   줄바꿈 가능한 flex 배치로 되돌림(이 화면 폭에서는 원래부터 묶음이
+   가운데 고정이 아니었음 — 그대로 둠) */
+.read.is-stacked .read-progress__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 8px;
+}
+
+/* =========================================================
+   발표 자료 화면 — 중간 발표 PDF(references/midterm-presentation.pdf,
+   280×200mm) 레이아웃을 그대로 따른다. 슬라이드 상자는
+   container-type:size 라 안쪽 글자·여백을 전부 cqw/cqh(상자 자신의
+   너비/높이 비율)로 적어, 노트북이든 프로젝터든 상자가 커지고 작아지는
+   만큼 그대로 같이 커지고 작아진다(별도 JS 계산 없이 반응형) — 측정값은
+   PDF 1·2쪽을 픽셀 단위로 직접 재서(280mm = 1985px 기준) 비율로 옮김:
+   제목 띠 left 3.63%/top 5.01%/width 46.3%/height 6.3%, 화살표는 띠
+   오른쪽 아래 꼭짓점에서 시작해 수평으로 가다 완만하게 내려가 작은
+   화살촉으로 끝남(= 표지의 사선 그림과 같은 선 굵기·색) */
+:root {
+  --slide-band-color: #5e5e5e;
+  --slide-arrow-color: #5e5e5e;
+  --slide-text-color: #3f3f3f;
+  --slide-gray-label: #9a9a9a;
+
+}
+
+.slides {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-viewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  container-type: size;
+}
+
+.slide-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.slide-edge--prev {
+  left: 0;
+}
+
+.slide-edge--next {
+  right: 0;
+}
+
+/* 글자 크기·굵기 — 계산 없이 상단 정보 표(.site-info)가 쓰는 변수를
+   그대로 가져다 씀. --ui-size/--font-ui 가 바뀌면 정보 표와 슬라이드가
+   항상 같이 바뀐다. 발표 모드(전체 화면)에서도 이 값 그대로(안 키움) —
+   슬라이드 상자 자체만 커질 뿐 글자는 고정 크기 */
+.slide {
+  position: relative;
+  aspect-ratio: 280 / 200;
+  width: min(100cqw, 100cqh * 1.4);
+  height: min(100cqh, 100cqw / 1.4);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 1px var(--color-frame-border);
+  container-type: size;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  font-weight: 400;
+  font-style: normal; /* 중간 발표 PDF의 기울임도 포함해 슬라이드 안은 어디서도 기울어진 글씨를 안 씀 */
+  word-break: keep-all; /* 한글도 단어(띄어쓰기) 단위로 줄바꿈 — 단어가 중간에서 안 끊김 */
+  line-break: strict; /* 마침표·쉼표·닫는 따옴표·닫는 괄호가 줄 맨 앞에 안 옴 */
+  hyphens: none; /* 한글에 자동 하이픈 금지 */
+  -webkit-hyphens: none;
+  text-wrap: pretty; /* 문단 마지막 줄에 한 단어만 안 남게(지원 브라우저) */
+}
+
+.slide.is-current {
+  opacity: 1;
+}
+
+.slide__info-row {
+  position: absolute;
+  left: 3.6cqw;
+  top: 5cqh;
+  right: 3.6cqw;
+  display: flex;
+  gap: 3.6cqw;
+  color: var(--slide-gray-label);
+}
+
+.slide-titlebar {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.slide-band {
+  position: absolute;
+  left: 3.63cqw;
+  top: 5.01cqh;
+  width: 46.3cqw;
+  height: 6.3cqh;
+  background: var(--slide-band-color);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  padding-left: 2.2cqw;
+  font-family: var(--font-ui);
+  letter-spacing: 0.01em;
+}
+
+.slide-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 본문 글 공통 위치 — 중첩 단계별 왼쪽 여백(PDF 실측: 1단 15.4%,
+   2단(▷) 20.8%, 3단 25%) */
+.slide-body {
+  position: absolute;
+  left: 15.4cqw;
+  right: 8cqw;
+  top: 24cqh;
+  bottom: 6cqh;
+  line-height: 1.6;
+  color: var(--slide-text-color);
+  overflow: hidden;
+}
+
+.slide-body p {
+  margin: 0 0 1.4em;
+  white-space: pre-line;
+}
+
+.slide-body .slide-bullet {
+  position: relative;
+  padding-left: 1.3em;
+  margin: 0 0 1.4em;
+}
+
+.slide-body .slide-bullet::before {
+  content: "▷";
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.slide-body .slide-bullet--indent {
+  margin-left: 5.4cqw;
+}
+
+.slide-body .slide-bullet--triangle::before {
+  content: "▽";
+}
+
+/* 슬라이드 7 — 목차/사물별 구성 내용 두 칸 */
+.slide-cols {
+  position: absolute;
+  left: 15.4cqw;
+  right: 8cqw;
+  top: 24cqh;
+  bottom: 6cqh;
+  display: flex;
+  gap: 8cqw;
+  line-height: 1.6;
+  color: var(--slide-text-color);
+  overflow: hidden;
+}
+
+.slide-cols__col {
+  flex: 1;
+  min-width: 0;
+}
+
+.slide-cols__col--wide {
+  flex: 1.35;
+}
+
+.slide-cols__heading {
+  margin-bottom: 1.4em;
+}
+
+.slide-cols__item {
+  position: relative;
+  padding-left: 1.3em;
+  margin: 0 0 1.3em;
+}
+
+.slide-cols__item::before {
+  content: "▷";
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.slide-cols__note {
+  display: block;
+  opacity: 0.8;
+  margin-top: 0.2em;
+}
+
+/* 슬라이드 8/10 — 사물 네 칸(글/그래픽) 공통 틀 — 칸 위치·폭·장 제목
+   자리를 정확히 맞춰서, 8번에서 10번으로 넘겨도 같은 자리에 보이게 함 */
+/* 네 칸의 왼쪽 끝은 제목 띠 왼쪽 끝(3.63cqw), 오른쪽 끝은 화살표 끝
+   (화살표 벡터의 오른쪽 끝 x=269.9mm = 슬라이드 폭 280mm의 96.39% →
+   오른쪽 여백 3.61cqw)과 맞춘다 — 8번(사물을 주어로 쓴 글)·9번(이미지
+   언어)·3번(네 학기 동안의 작업) 모두 이 규칙을 공유해 세 장을 넘겨도
+   칸 자리가 겹친다 */
+.slide-essay-grid {
+  position: absolute;
+  left: 3.63cqw;
+  right: 3.61cqw;
+  top: 20cqh;
+  bottom: 20cqh;
+  display: flex;
+  gap: 2.5cqw;
+}
+
+.slide-essay-grid__col {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-essay-grid__title {
+  color: var(--slide-text-color);
+  line-height: 1.3;
+  margin-bottom: 1.2cqh;
+  /* 네 칸 중 가장 긴 제목 기준 높이 — js의 equalizeGridTitles() 가 실제
+     렌더 후 재서 inline 으로 채움(제목이 몇 줄이 될지는 글자 크기마다
+     달라서 CSS 고정값으로는 못 맞춤) */
+}
+
+.slide-essay-grid__body {
+  flex: 1;
+  min-height: 0;
+  line-height: 1.6;
+  color: var(--slide-text-color);
+  white-space: pre-line;
+}
+
+.slide-essay-grid__graphic {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-essay-grid__graphic img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 슬라이드 3(네 학기 동안의 작업) 전용 — 칸 안에 사진 한 장 + 3D 이미지
+   한 장을 위아래로 쌓는다. 두 상자 모두 비율을 고정하고(aspect-ratio),
+   네 칸의 폭이 이미 똑같으므로 상자 높이도 저절로 똑같아져 윗선·아랫선이
+   정확히 맞는다 — 칸마다 사진/이미지 크기가 달라도 상자 자체 크기는 안
+   바뀜. 테두리·바탕색은 안 넣음(흰 배경이 그대로 비쳐 보임).
+   사진 상자는 가로 사진 세 장(우산꽂이·의자·책버팀개)의 실제 비율인
+   3:2로 맞춰 그 세 장은 여백 없이 꽉 차고, 세로 사진(접이식 우산꽂이)은
+   줄이거나 자르지 않고 원래 비율대로 상자 안에 들어가 왼쪽에 붙는다 */
+.slide-essay-grid__col--stack {
+  gap: 1.3cqh;
+}
+
+.slide-essay-grid__photo,
+.slide-essay-grid__render {
+  width: 100%;
+  flex: none;
+  display: flex;
+  overflow: hidden;
+}
+
+.slide-essay-grid__photo {
+  aspect-ratio: 3 / 2;
+  align-items: center;
+  justify-content: flex-start; /* 왼쪽은 제목과 같은 선 — 세로 사진이 좁아도 가운데로 안 쏠림 */
+}
+
+.slide-essay-grid__render {
+  aspect-ratio: 4 / 3;
+  align-items: flex-end; /* 사물이 바닥에 닿는 선을 네 칸 모두 같은 줄에 */
+  justify-content: center;
+}
+
+.slide-essay-grid__photo img,
+.slide-essay-grid__render img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 3D 이미지 네 장은 전부 사물 테두리까지 바짝 잘라 둬서(여백 제거),
+   상자 높이의 같은 비율(95%)을 적용하면 네 사물이 비슷한 크기로 보임 */
+.slide-essay-grid__render img {
+  max-height: 95%;
+}
+
+.slide-footer-line {
+  position: absolute;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  bottom: 6cqh;
+  color: var(--slide-text-color);
+}
+
+/* 슬라이드 9 — 왼쪽 흐름 / 오른쪽 사슬(화살표) */
+/* 높이를 cqh 고정값으로 나누면 글자 크기·화면 비율이 조금만 달라져도
+   줄바꿈 위치가 달라져서 한쪽이 넘치거나 아래 블록과 겹친다(실측으로
+   확인됨). 그래서 .slide-weave 는 bottom을 안 주고 내용 높이만큼만
+   차지하게 두고(두 칸 중 더 긴 쪽 기준), js의 positionWeaveBottom() 이
+   렌더 직후 실제 아래쪽 끝을 재서 .slide-weave-bottom 의 top을 그 바로
+   아래로 매번 다시 계산해 넣는다 */
+.slide-weave {
+  position: absolute;
+  left: 15.4cqw;
+  right: 8cqw;
+  top: 24cqh;
+  display: flex;
+  gap: 8cqw;
+  line-height: 1.35;
+  color: var(--slide-text-color);
+}
+
+.slide-weave-bottom {
+  position: absolute;
+  left: 15.4cqw;
+  right: 8cqw;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--color-rule);
+  color: var(--slide-text-color);
+  line-height: 1.45;
+}
+
+.slide-weave-bottom .slide-weave__heading {
+  margin-bottom: 0.5em;
+}
+
+.slide-weave-bottom p:last-child {
+  white-space: pre-line;
+}
+
+.slide-weave__col {
+  flex: 1;
+  min-width: 0;
+}
+
+.slide-weave .slide-bullet {
+  margin: 0 0 1em;
+}
+
+.slide-weave__heading {
+  margin-bottom: 1.1em;
+}
+
+.slide-weave__note {
+  margin-top: 1em;
+  opacity: 0.75;
+}
+
+.slide-weave__chain {
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-weave__chain-item {
+  white-space: pre-line;
+  padding: 0.4em 0;
+}
+
+.slide-weave__chain-arrow {
+  align-self: center;
+  color: var(--slide-arrow-color);
+  line-height: 1;
+}
+
+/* 슬라이드 11 — 결과:책(3권) */
+.slide-books {
+  position: absolute;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  top: 20cqh;
+  bottom: 8cqh;
+  display: flex;
+  align-items: flex-end;
+}
+
+.slide-books__info {
+  width: 26cqw;
+  line-height: 1.7;
+  color: var(--slide-text-color);
+  padding-bottom: 6cqh;
+  white-space: pre-line;
+}
+
+.slide-books__stage {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  perspective: 1400px;
+}
+
+.slide-books__stage .book3d-stage {
+  perspective: none;
+  width: auto;
+  height: 100%;
+}
+
+.slide-books__stage .book3d {
+  --book-h-px: 62cqh;
+  cursor: default;
+  touch-action: auto;
+}
+
+.slide-books__shadow {
+  position: absolute;
+  bottom: -2%;
+  left: 10%;
+  right: 10%;
+  height: 6%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12), transparent 70%);
+}
+
+/* 슬라이드 12 — 결과:책 속(펼침면 두 장) */
+.slide-spreads {
+  position: absolute;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  top: 19cqh;
+  bottom: 5cqh;
+  display: flex;
+  gap: 4cqw;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-spreads__item {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slide-spreads__canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-spreads__canvas-wrap canvas {
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 0 0 1px var(--color-frame-border);
+}
+
+.slide-spreads__label {
+  margin-top: 1cqh;
+  color: var(--slide-gray-label);
+}
+
+/* 슬라이드 13 — 결과:웹 이북 */
+.slide-screens {
+  position: absolute;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  top: 20cqh;
+  bottom: 14cqh;
+  display: flex;
+  gap: 4cqw;
+  align-items: center;
+  justify-content: center;
+}
+
+.slide-screens__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slide-screens__item img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 0 0 1px var(--color-frame-border);
+}
+
+.slide-screens__label {
+  margin-top: 1cqh;
+  color: var(--slide-gray-label);
+}
+
+.slide-screens-caption {
+  position: absolute;
+  left: 7.5cqw;
+  right: 7.5cqw;
+  bottom: 8cqh;
+  color: var(--slide-text-color);
+}
+
+.slide-site-btn {
+  position: absolute;
+  right: 7.5cqw;
+  bottom: 4cqh;
+  color: var(--slide-text-color);
+  border-bottom: 1px solid var(--slide-text-color);
+  padding-bottom: 0.1em;
+}
+
+/* 13번 장(웹 이북 주소, QR 코드) — 제목 띠(.slide-band)의 왼쪽 끝
+   (3.63cqw)에 QR 코드 왼쪽 끝을 맞추고, 띠 바로 아래부터 슬라이드
+   맨 아래까지 남은 공간의 세로 가운데에 QR+링크 글씨 묶음을 둔다.
+   QR 크기 40×40mm = 280mm 기준 14.29cqw × 200mm 기준 20cqh(두 단위가
+   슬라이드 비율(280:200)에 맞춰 같이 늘어나 늘 정사각형을 유지함) */
+.slide-qr {
+  position: absolute;
+  left: 3.63cqw;
+  top: 11.31cqh; /* .slide-band의 top(5.01cqh) + height(6.3cqh) */
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.slide-qr__code {
+  width: 14.29cqw;
+  height: 20cqh;
+  display: block;
+}
+
+.slide-qr__link {
+  margin: 0;
+  margin-top: 1cqh; /* .slide-screens__label과 같은 "사진 바로 아래 글자" 간격 */
+  color: var(--slide-text-color);
+  white-space: nowrap;
+}
+
+/* 마지막 장(스승 서명) — 제목 띠·화살표 없이, 오른쪽 아래에 서명할 빈
+   칸(35×200mm 기준 12.5cqw × 30×200mm 기준 15cqh)만 자리를 잡아 두고
+   그 위에 "스승 서명" 글자만 둔다. 오른쪽·아래쪽은 다른 장과 같은 여백
+   선(.slide-footer-line·.slide-books 등과 같은 7.5cqw/6cqh)에 맞춤 --
+   글자~빈칸 간격은 본문 한 줄 높이(.slide-body의 line-height: 1.6을
+   그대로 가져옴, 글자 크기는 .slide에서 물려받는 var(--ui-size) 그대로) */
+.slide-signoff {
+  position: absolute;
+  right: 7.5cqw;
+  bottom: 6cqh;
+  width: 12.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--ui-size) * 1.6);
+}
+
+.slide-signoff__label {
+  margin: 0;
+  text-align: center;
+  color: var(--slide-text-color);
+  white-space: nowrap;
+}
+
+.slide-signoff__box {
+  width: 100%;
+  height: 15cqh;
+}
+
+/* 표지(슬라이드 1) — PDF 1쪽 그대로(위 정보 줄만 새 글로 교체) */
+.slide--cover .slide__info-row {
+  color: #5e5e5e;
+}
+
+.slide-cover-title {
+  position: absolute;
+  left: 37.1cqw;
+  top: 42.3cqh;
+  color: #5e5e5e;
+  font-family: var(--font-ui);
+}
+
+/* 표지의 사선 그림 — PDF 1쪽 get_drawings() 로 뽑은 선 4개(긴 대각선 +
+   삐져나간 삼각형 3개)를 벡터 그대로. 사진이 아니라 SVG라 제목 글자(이제
+   살아있는 텍스트)를 따로 올려도 겹침·화질 문제가 없다 */
+.slide-cover-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-cover-lines path {
+  fill: none;
+  stroke: #5e5e5e;
+  stroke-width: 0.176; /* PDF 원본 0.5pt = 0.1764mm */
+}
+
+/* 발표 자료 하단 막대 — 읽기 화면의 .read-progress 와 같은 자리/생김새 */
+.slides-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+}
+
+.slides-nav__count {
+  color: var(--color-gray);
+}
+
+.slides-nav__present {
+  color: var(--color-text);
+}
+
+/* 발표 모드 — 정보 표 없이 슬라이드만 전체 화면 */
+.slides.is-presenting {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #ffffff;
+}
+
+.slides.is-presenting .slides-nav {
+  display: none;
+}
+
+.slides.is-presenting .slide-viewport {
+  padding: 0;
+}
+
+.slides-present-exit {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 51;
+  font-size: 13px;
+  color: var(--color-gray);
+  background: rgba(255, 255, 255, 0.85);
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: none;
+}
+
+.slides.is-presenting .slides-present-exit {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .slide-books {
+    flex-direction: column;
+    gap: 2cqh;
+  }
+  .slide-books__info {
+    width: auto;
+  }
+  .slide-spreads,
+  .slide-screens {
+    flex-direction: column;
+  }
+}
+
+/* =========================================================
+   그리기 화면 — 책 84—85쪽 '점과 선' 그래픽 4개를 점을 이어 완성한다.
+   SVG는 점·선(완성된 그림, 긋는 중인 선)만 그리고, 번호는 화면 픽셀
+   크기를 그대로 유지해야 해서(확대돼도 작게) 별도 HTML 레이어
+   (.draw-labels)로 SVG 위에 겹쳐 절대 위치로 둔다 — js의 DrawScreen이
+   리사이즈 때마다 SVG 변환 행렬로 위치를 다시 계산해 맞춘다.
+   ========================================================= */
+.draw {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.draw-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 24px;
+}
+
+/* 너비·높이는 js의 DrawScreen.fitStage()가 매번 틀(.draw-stage) 안에
+   들어가는 가장 큰 크기로 직접 계산해 px로 넣는다(그래픽마다 가로세로
+   비율이 달라 CSS aspect-ratio만으로는 폭 제한에 걸렸을 때 높이가 같이
+   줄지 않는 경우가 있어 — 실측으로 확인) */
+.draw-svg-wrap {
+  position: relative;
+}
+
+.draw-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none; /* 그리는 동안 화면이 스크롤되지 않게 */
+}
+
+.draw-dot {
+  fill: var(--color-text);
+}
+
+/* 다음 차례인 점만 살짝 진하게/크게 — 어디서 시작·계속할지 표시 */
+.draw-dot.is-next {
+  fill: var(--color-text);
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.4);
+}
+
+.draw-line--done {
+  stroke: var(--color-text);
+  fill: none;
+  stroke-linecap: round;
+}
+
+.draw-line--tracking {
+  stroke: var(--color-gray);
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.draw-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 한 점에 번호가 여러 개(다시 지나는 번호 포함)면 한 자리("3 · 8")에
+   모아 보여준다 — 자리(이 div의 위치)는 페이지를 열 때 한 번만 정해지고
+   그리는 동안 움직이지 않는다. 번호마다(.draw-label-num) 색·굵기·투명도로
+   세 가지 상태(다음/남음/이음)만 따로 표시 — 글자 크기는 절대 안 바꿈
+   (바꾸면 자리가 흔들림) */
+.draw-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* locked 그래픽(3·4번)만 쓰는 기준 커밋(5f6b4ed) 그대로의 번호 표시 --
+   번호마다 div 하나, 항상 회색, 숨김/나타남만 투명도로 표시(색·굵기
+   3단계 구분 없음). 1·2번을 위해 새로 만든 .draw-label-num(아래)과는
+   완전히 분리된 클래스라, 서로 다시 건드릴 일이 없다 */
+.draw-label--locked {
+  color: var(--color-gray);
+  transition: opacity 0.3s ease; /* 다시 지나는 번호가 나타나는 속도 */
+}
+
+.draw-label--locked.is-hidden {
+  opacity: 0;
+}
+
+.draw-label--locked.is-finishing {
+  transition-duration: 0.6s;
+}
+
+.draw-label--locked.draw-label--debug-force {
+  opacity: 0.55;
+}
+
+.draw-label-num {
+  color: var(--color-gray); /* 아직 남은 번호 */
+  font-weight: 400;
+  transition: opacity 0.3s ease, color 0.3s ease; /* 다시 지나는 번호가 나타나는 속도 */
+}
+
+/* 다음 번호: 사이트 본문 글자색 + 한 단계 굵게, 화면에 항상 하나만 */
+.draw-label-num.is-next {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* 이미 이은 번호: 아주 연하게 */
+.draw-label-num.is-done {
+  opacity: 0.25;
+}
+
+/* 다시 지나는 번호는 바로 앞 단계가 끝나기 전엔 아예 안 보임(자리는
+   미리 차지해 둬서, 나타날 때 다른 번호들이 밀리지 않음) */
+.draw-label-num.is-hidden {
+  opacity: 0;
+}
+
+/* 완성될 때 모든 번호가 사라지는 속도는 다시 지나는 번호가 나타나는
+   속도와 달라야 해서(0.6s vs 0.3s) 완성 순간에만 이 클래스를 같이 붙임 */
+.draw-label-num.is-finishing {
+  transition-duration: 0.6s;
+}
+
+/* ?debug=1 전용 — 숨겨진 다시 지나는 번호를 강제로 보이게 함(일반 화면
+   에서는 이 클래스가 절대 붙지 않음) */
+.draw-label-num.draw-label--debug-force {
+  opacity: 0.55;
+}
+
+.draw-debug-hud {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.72);
+  padding: 4px 8px;
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.draw-result {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 0 24px 4px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.draw-result.is-visible {
+  opacity: 1;
+}
+
+#drawResultName {
+  color: var(--color-text);
+}
+
+.draw-caption {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 10px 24px 24px;
+  font-family: var(--font-ui);
+  font-size: var(--ui-size);
+  color: var(--color-gray);
+}
+
+.draw-caption button {
+  color: var(--color-text);
+  cursor: pointer;
+  margin-left: 10px;
+}

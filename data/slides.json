@@ -1,0 +1,166 @@
+{
+  "cover": {
+    "infoRow": ["PaTI 2026 가을 · 스튜디오 2-책", "과정/결과 공유", "김다정.리엔"],
+    "title": "대신하는 사물"
+  },
+  "slides": [
+    {
+      "n": 2,
+      "id": "topic",
+      "title": "주제",
+      "quote": "“사물은 사람과 공간 사이에서 어떤 역할을 하는가”라는 질문",
+      "bullets": [
+        "네 학기 동안 각기 다른 수업에서 만든 우산꽂이, 접이식 우산꽂이, 등받이 없는 의자, 책버팀개는 모두 사람과 공간이 만나는 자리에 놓여 있었다.",
+        "졸업 프로젝트 〈유영하는 도서관〉의 책·사람·공간 가운데 ‘책’을 ‘사물’로 넓혀, 그 질문을 ‘대신’이라는 말로 다시 엮는다."
+      ]
+    },
+    {
+      "n": 3,
+      "id": "semester-work",
+      "title": "네 학기 동안의 작업",
+      "eras": {
+        "umbrella-stand": { "name": "우산꽂이", "year": "2024" },
+        "folding-umbrella-stand": { "name": "접이식 우산꽂이", "year": "2024" },
+        "backless-stool": { "name": "등받이 없는 의자", "year": "2025" },
+        "bookend": { "name": "책버팀개", "year": "2025" }
+      },
+      "photos": {
+        "umbrella-stand": "images/slides/semester-umbrella-1.webp",
+        "folding-umbrella-stand": "images/slides/semester3-folding-photo.webp",
+        "backless-stool": "images/slides/semester-stool-1.webp",
+        "bookend": "images/slides/semester3-bookend-photo.webp"
+      },
+      "renders": {
+        "umbrella-stand": "images/slides/semester3-umbrella-render.webp",
+        "folding-umbrella-stand": "images/slides/semester3-folding-render.webp",
+        "backless-stool": "images/slides/semester3-stool-render.webp",
+        "bookend": "images/slides/semester3-bookend-render.webp"
+      }
+    },
+    {
+      "n": 4,
+      "id": "daesin-meaning",
+      "title": "‘대신’의 뜻",
+      "paragraphs": [
+        "대신 代身\n어떤 대상의 자리나 구실을 바꾸어서 새로 맡음. 또는 그렇게 새로 맡은 대상.",
+        "이 프로젝트에서 ‘대신’은 누가 누구의 자리를 넘겨받는 일이 아니다.\n사람과 공간과 사물이 마주치는 자리에서, 사물은 그 만남 속에서만 생겨나는 역할을 그때그때 맡는다.",
+        "같은 스툴도 누군가 앉으면 의자가 되고, 책을 올리면 책을 옮기는 받침이 된다.\n이 프로젝트는 사물의 이런 움직임을 ‘대신한다’고 부른다."
+      ]
+    },
+    {
+      "n": 5,
+      "id": "purpose",
+      "title": "목적과 의도",
+      "bullets": [
+        "흩어져 만들어진 네 사물의 도면과 사진, 글을 한 권으로 엮어, 시간 순 포트폴리오가 아니라 하나의 질문으로 이어진 작업임을 드러낸다.",
+        "책을 ‘사물’이라는 더 넓은 이름으로 넓혀, 사람뿐 아니라 사물과 공간도 스스로 움직인다고 보는 시선을 제안한다."
+      ]
+    },
+    {
+      "n": 6,
+      "id": "content-format",
+      "title": "내용과 형식",
+      "toc": {
+        "heading": "목차",
+        "items": [
+          { "text": "기획 배경 · ‘대신’ · ‘대신하는 사물’" },
+          { "text": "세워지는 곳 — 우산꽂이 (24 봄, 시간의 집 수업)" },
+          { "text": "펼쳐지는 곳 — 접이식 우산꽂이 (24 가을, 시간의 집 수업)" },
+          { "text": "머무는 곳 — 등받이 없는 의자 (25 가을, 시간의 집 수업 + 졸업 프로젝트)" },
+          { "text": "기대는 곳 — 책버팀개 (25, 졸업 프로젝트)" },
+          { "text": "부록 — 유영하는 도서관" }
+        ]
+      },
+      "composition": {
+        "heading": "사물별 구성 내용",
+        "items": [
+          { "text": "사물을 주어로 쓴 글" },
+          { "text": "도면·사진", "note": "사물 도면, 제작 과정, 공간에 놓인 모습" },
+          { "text": "사물에 대한 정보", "note": "예) 등받이 없는 의자 — 합판 9T, 우드스테인, 318 × 455 × 418 mm" }
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "id": "object-essays",
+      "title": "사물을 주어로 쓴 글",
+      "footer": "주어는 사물이고, 한 문장 안에 사람과 공간이 함께 놓인다."
+    },
+    {
+      "n": 8,
+      "id": "concept-weave",
+      "title": "글과 주제가 엮이는 방식",
+      "left": {
+        "heading": "네 글의 흐름",
+        "items": [
+          "자리 — 사물이 놓인 곳에서 사람과 공간을 만나는 장면",
+          "질문 — “이 역할들은 어디에서 생겨났을까”",
+          "앞선 사물 — 우산·서가·책의 역할도 만남마다 바뀌어 왔다",
+          "만남 — 새로운 만남에서 이 사물의 역할이 생겨났다",
+          "사이 — “순서로는 뒤에 왔어도”, 사물은 그 사이에서 무언가를 정한다"
+        ],
+        "note": "(우산꽂이·등받이 없는 의자·책버팀개는 이 흐름을 따르고, 접이식 우산꽂이는 그 변주다.)"
+      },
+      "right": {
+        "heading": "주제와의 연결",
+        "chain": [
+          "주제의 질문\n“사물은 사람과 공간 사이에서 어떤 역할을 하는가”",
+          "네 글의 질문\n“이 역할들은 어디에서 생겨났을까”",
+          "네 글의 답\n“그 만남에서 생겨났다”\n= ‘대신’ — 만남 속에서만 생겨나는 역할을 그때그때 맡는 것"
+        ]
+      },
+      "bottom": {
+        "heading": "장 제목의 변화",
+        "text": "중간 발표: 세워지는 것 · 접히는 것 · 머무는 것 · 기대는 것\n최종: 세워지는 곳 · 펼쳐지는 곳 · 머무는 곳 · 기대는 곳\n사물에서, 사물이 사람·공간과 만나는 자리로."
+      }
+    },
+    {
+      "n": 9,
+      "id": "image-language",
+      "title": "이미지 언어 — 선과 점",
+      "footer": "사물마다 선과 점으로 그래픽을 따로 그렸다. 이 그래픽은 책과 웹사이트 곳곳에서 이 프로젝트의 이미지 언어가 된다.",
+      "graphics": {
+        "umbrella-stand": "images/slides/graphic-umbrella-stand.webp",
+        "folding-umbrella-stand": "images/slides/graphic-folding-umbrella-stand.webp",
+        "backless-stool": "images/slides/graphic-backless-stool.webp",
+        "bookend": "images/slides/graphic-bookend.webp"
+      }
+    },
+    {
+      "n": 10,
+      "id": "book-result",
+      "title": "결과 — 책",
+      "bindingLabel": "노출 사철"
+    },
+    {
+      "n": 11,
+      "id": "book-spreads",
+      "title": "결과 — 책 속",
+      "spreads": [18, 56]
+    },
+    {
+      "n": 12,
+      "id": "web-ebook",
+      "title": "결과 — 웹 이북",
+      "screens": [
+        { "label": "읽기", "href": "read.html" },
+        { "label": "사물", "href": "objects.html" },
+        { "label": "정보", "href": "info.html" }
+      ],
+      "caption": "원본 PDF를 그대로 펼침면으로 넘겨 보는 웹 이북",
+      "siteButton": "사이트에서 보기 →"
+    },
+    {
+      "n": 13,
+      "id": "qr-code",
+      "title": "웹 이북 주소",
+      "url": "https://kimdj22h-ctrl.github.io/daesinhaneun-samul/",
+      "linkLabel": "kimdj22h-ctrl.github.io/daesinhaneun-samul"
+    },
+    {
+      "n": 14,
+      "id": "teacher-signoff",
+      "label": "스승 서명"
+    }
+  ]
+}
